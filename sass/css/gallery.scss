@@ -64,8 +64,29 @@
                 font-size 0.1s ease-in-out;
         }
 
-        .description {
-            display: none;
+        p {
+            position: absolute;
+            bottom: 0%;
+
+            width: 100%;
+            text-align: center;
+            margin: 0;
+
+            padding: 10px;
+
+            background: rgba(0,0,0,0.8);
+
+            font-palette: --dark-mode;
+            color: white;
+            font-size:  var(--font-size);
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-wrap: nowrap;
+
+            transition:
+                font-size 0.1s ease-in-out;
+
         }
     }
 
@@ -76,6 +97,10 @@
         
         .zoom {
             font-size: calc(3 * var(--font-size));
+        }
+
+        p {
+            font-size: calc(1.2 * var(--font-size));
         }
     }
 
@@ -210,6 +235,10 @@
         color: white;
     }
 }
+
+/*
+ * embed-light: embed-like visuals without needing gallery
+ */
 
 img.embed-light {
     display: block;
