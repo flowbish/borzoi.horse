@@ -29,7 +29,7 @@ This is my horse house. It was a house, but I filled it with so many horses that
 
 {{ <gallery.embed manifest fragment="burger" />}}
 
-This is Stephen's definitely-not-five-guys burger shop. You could select the ingredients you wanted on the burger and it would build it for you. I set up a redstone clone inside the shop at some point so that it would make me infinite burgers, and I don't think I had to gather any new food since.
+This is Stephen's definitely-not-five-guys burger shop. You could select the ingredients you wanted on the burger and it would build it for you. I set up a redstone clock inside the shop at some point so that it would make me infinite burgers, and I don't think I had to gather any new food since.
 
 {{ <gallery.embed manifest fragment="spawn-house" />}}
 
