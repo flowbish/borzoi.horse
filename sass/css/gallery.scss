@@ -76,16 +76,18 @@
 
             background: rgba(0,0,0,0.8);
 
+            filter: opacity(0);
+
             font-palette: --dark-mode;
             color: white;
-            font-size:  var(--font-size);
+            font-size:  calc(1.2 * var(--font-size));
 
             overflow: hidden;
             text-overflow: ellipsis;
             text-wrap: nowrap;
 
             transition:
-                font-size 0.1s ease-in-out;
+                filter 0.1s ease-in-out;
 
         }
     }
@@ -100,7 +102,7 @@
         }
 
         p {
-            font-size: calc(1.2 * var(--font-size));
+            filter: opacity(1.0);
         }
     }
 
