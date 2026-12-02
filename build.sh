@@ -7,9 +7,7 @@ main() {
 
     git submodule update --init --recursive
 
-    // TODO: only use --base-url if $CF_PAGES_BRANCH != "main"
-    ./zola build --base-url $CF_PAGES_URL
-}
+    ./zola build
 
 set -euo pipefail
 
