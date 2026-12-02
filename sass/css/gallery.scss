@@ -6,40 +6,23 @@
     column-gap: 10px;
     row-gap: 10px;
 
-    .viewer:not(:target) {
+    .open {
+        display: block;
         position: relative;
-
-        padding: 0;
-        margin: 0;
-        width: 100%;
-
         overflow: clip;
 
-        .open {
-            &::after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                z-index: 1;
-            }
+        img {
+            display: block !important;
+            margin: 0;
+            z-index: 1;
 
-            img {
-                display: block !important;
-                margin: 0;
-                z-index: 1;
+            aspect-ratio: 1/1;
 
-                aspect-ratio: 1/1;
+            object-fit: cover;
+            width: 100%;
 
-                object-fit: cover;
-                width: 100%;
-
-                transition:
-                    transform 0.1s ease-in-out,
-            }
-        }
-
-        .close img {
-            display: none;
+            transition:
+                transform 0.1s ease-in-out,
         }
 
         // this makes the zoom render as the icon on the website, but not render in the rss/atom feeds.
@@ -92,8 +75,8 @@
         }
     }
 
-    .viewer:not(:target):hover {
-        .open img {
+    .open:hover {
+        img {
             transform: scale(1.1);
         }
         
@@ -104,6 +87,10 @@
         p {
             filter: opacity(1.0);
         }
+    }
+
+    .viewer:not(:target) {
+        display: none;
     }
 
     .viewer:target { 

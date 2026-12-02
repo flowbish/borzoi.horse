@@ -43,11 +43,16 @@
   {% else %}
     {% set next = "" %}
   {% endif -%}
-<div class="viewer" id="{{ frag }}" previous="{{ prev }}" next="{{ next }}">
 
 <a class="open" href="#{{ frag }}">
 <img class="thumbnail" style="display: none" loading="lazy" src="{{ asset }}-thumbnail" alt="{{ description }}" />
+<span class="zoom material-symbols-outlined"></span>
+{%- if description != "" -%}
+<p class="description">{{description}}</p>
+{%- endif -%}
 </a>
+
+<div class="viewer" id="{{ frag }}" previous="{{ prev }}" next="{{ next }}">
 
 {%- if prev != "" -%}
 <a class="prev arrow" href="#{{ prev }}"></a>
@@ -56,7 +61,6 @@
 {%- endif -%}
 
 <a class="close" href="#_">
-<span class="zoom material-symbols-outlined"></span>
 <img class="full" loading="lazy" src="{{ asset }}" alt="{{ description }}" />
 </a>
 
