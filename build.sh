@@ -8,6 +8,7 @@ main() {
     git submodule update --init --recursive
 
     ./zola build
+}
 
 set -euo pipefail
 
