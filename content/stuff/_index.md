@@ -58,6 +58,9 @@ nav_title = "stuff ?"
 <a href="/models/iris/">
 {{ <rendering id="iris" path="/models/iris.divs" projection={100} yaw={-135} y={220} pitch={16} z={700} /> }}
 </a>
+<a href="/models/forklift/">
+{{ <rendering id="forklift" path="/models/forklift.divs" projection={100} yaw={-135} y={380} pitch={16} z={800} /> }}
+</a>
 </div>
 
 ## the octogon
