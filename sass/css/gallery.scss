@@ -195,7 +195,7 @@
      * Slightly enlarge the nth image in the roll
      */ 
     & .roll img {
-        transform: #{'if(style(--nth: var(--roll-nth)): scale(calc(1 / var(--roll-image-height-factor)));)'};
+        transform: #{'if(style(--nth: attr(nth number)): scale(calc(1 / var(--roll-image-height-factor)));)'};
     }
 
 

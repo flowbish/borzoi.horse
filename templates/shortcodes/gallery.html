@@ -84,7 +84,7 @@
         {%- endif -%}
 
         <a href="#{{ frag }}">
-          <img loading="lazy" src="{{ url }}-thumbnail" alt="{{ description | default(value="") }}" />
+          <img loading="lazy" src="{{ url }}-thumbnail" alt="{{ description | default(value="") }}" nth="{{ i + 1 }}"/>
         </a>
       {%- endfor -%}
     </div>
@@ -95,9 +95,6 @@
       {%- for i in range(end=manifest.images | length) -%}
         &:has(:nth-child({{ i + 1 }}).viewer:target) {
           --nth: {{ i + 1 }};
-        }
-        & .roll a:nth-child({{ i + 1 }}) img {
-          --roll-nth: {{ i + 1 }};
         }
       {% endfor -%}
     }
