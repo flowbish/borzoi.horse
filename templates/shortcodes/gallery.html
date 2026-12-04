@@ -1,7 +1,7 @@
 {%- component gallery(manifest, lightbox_roll=false) -%}
 {%- set manifest = load_data(path=manifest, format="toml") -%}
 
-<div class="gallery">
+<div class="gallery" {% if lightbox_roll -%} roll {%- endif %} >
   <div class="thumbnails">
     {%- for i in range(end=manifest.images | length) -%}
       {%- set image = manifest.images[i] -%}
@@ -70,7 +70,6 @@
     {%- endfor -%}
   </div>
 
-{%- if lightbox_roll -%}
   <div class="roll-background" style="display: none">
     <div class="roll">
       {%- for i in range(end=manifest.images | length) -%}
@@ -93,64 +92,16 @@
 
   <style> 
     @scope { 
-      --roll-height: 10lvh;
-      --height-factor: 0.75;
-      --gap: 10px;
-      --first-image-offset: calc(50vw - 5lvh * var(--height-factor));
-
       {%- for i in range(end=manifest.images | length) -%}
         &:has(:nth-child({{ i + 1 }}).viewer:target) {
-          & .roll-background {
-            display: flex !important;
-            .roll {
-              --offset: calc(-10lvh * var(--height-factor) * {{ i }} - var(--gap) * {{ i }});
-              transform: translateX(calc(var(--first-image-offset) + var(--offset)));
-            }
-          }
-          & .roll a:nth-child({{ i + 1 }}) img {
-            transform: scale(calc(1 / var(--height-factor)));
-          }
+          --nth: {{ i + 1 }};
+        }
+        & .roll a:nth-child({{ i + 1 }}) img {
+          --roll-nth: {{ i + 1 }};
         }
       {% endfor -%}
-
-      .roll-background {
-        position: fixed;
-        z-index: 9999;
-        width: 100%;
-        height: var(--roll-height);
-        text-align: center;
-        bottom: 0;
-        left: 0;
-        background: black;
-        background: rgba(0,0,0,0.8);
-        overflow: hidden;
-        .roll {
-          display: flex;
-          height: 100%;
-          width: 100%;
-          flex-direction: row;
-          align-items: center;
-          gap: var(--gap);
-          a {
-            display: fit-content;
-            height: calc(100% * var(--height-factor));
-            aspect-ratio: 1/1;
-          }
-          img {
-            margin: 0;
-            height: 100%;
-            aspect-ratio: 1/1;
-            object-fit: cover;
-          }
-        }
-      }
-
-      .viewer:target { 
-        height: calc(100dvh - var(--roll-height)) !important;
-      }
     }
   </style>
-{%- endif -%}
 
   <script>
     addEventListener("keydown", (event) => {
