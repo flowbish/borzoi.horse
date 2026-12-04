@@ -1,7 +1,7 @@
-{%- component gallery(manifest, lightbox_roll=false) -%}
+{%- component gallery(manifest) -%}
 {%- set manifest = load_data(path=manifest, format="toml") -%}
 
-<div class="gallery" {% if lightbox_roll -%} roll {%- endif %} >
+<div class="gallery" >
   <div class="thumbnails">
     {%- for i in range(end=manifest.images | length) -%}
       {%- set image = manifest.images[i] -%}

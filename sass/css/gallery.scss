@@ -254,7 +254,7 @@
 /*
  * Enable the roll display only when the viewer is open
  */
-.gallery[roll]:has(.viewer:target) {
+.gallery:has(.viewer:target) {
     --roll-height: 10lvh;
 
     .roll-background {
