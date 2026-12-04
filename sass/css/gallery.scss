@@ -1,5 +1,6 @@
 .gallery {
-    --roll-height: 0px;
+    --viewer-height: calc(100svh - var(--roll-height));
+    --roll-height: 10svh;
     --roll-image-height-factor: 0.75;
     --roll-gap: 10px;
 
@@ -101,12 +102,16 @@
         position: fixed;
         z-index: 9999;
         width: 100%;
-        height: calc(100dvh - var(--roll-height));
+        height: calc(var(--viewer-height));
         text-align: center;
-        top: 0;
+        bottom: var(--roll-height);
         left: 0;
-        background: black;
         background: rgba(0,0,0,0.8);
+
+        /*
+         * Make sure space at the top that mobile browser's address bar might take up is padded to keep the dark background present
+         */
+        padding-top: calc(100lvh - var(--viewer-height) - var(--roll-height));
 
         display: flex;
         flex-direction: column;
@@ -184,9 +189,9 @@
      * Center the nth image in the roll
      */
     .roll-background {
-        --first-image-offset: calc(50vw + 5lvh * var(--roll-image-height-factor));
+        --first-image-offset: calc(50vw + calc(0.5 * var(--roll-height)) * var(--roll-image-height-factor));
         .roll {
-            --offset: calc((-10lvh * var(--roll-image-height-factor) - var(--roll-gap)) * var(--nth));
+            --offset: calc((-1 * var(--roll-height) * var(--roll-image-height-factor) - var(--roll-gap)) * var(--nth));
             transform: translateX(calc(var(--first-image-offset) + var(--offset)));
         }
     }
@@ -245,18 +250,12 @@
 
         }
       }
-
-      .viewer:target { 
-        height: calc(100dvh - var(--roll-height)) !important;
-      }
 }
 
 /*
  * Enable the roll display only when the viewer is open
  */
 .gallery:has(.viewer:target) {
-    --roll-height: 10lvh;
-
     .roll-background {
         display: flex !important;
     }
