@@ -195,6 +195,16 @@
      * Slightly enlarge the nth image in the roll
      */ 
     & .roll img {
+        /*
+         * Fallback for firefox and friends.
+         */
+        --selected: calc(1 - abs(sign(var(--nth) - attr(nth number))));
+        transform: scale(calc(1 + var(--selected) * (1 / var(--roll-image-height-factor) - 1)));
+        /* 
+         * "if" only supported by chrome-based browsers. 
+         * It has the benefit of not running a scale transform at all on the non-active thumbnails, which causes z-indexing issues with adjacent images.
+         * z-index can't be used because this is under static positioning, though (I don't really understand this).
+         */
         transform: #{'if(style(--nth: attr(nth number)): scale(calc(1 / var(--roll-image-height-factor)));)'};
     }
 
