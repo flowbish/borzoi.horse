@@ -1,8 +1,10 @@
 .gallery {
-    display: grid;
-    grid-template-columns: 1fr;
-    column-gap: 10px;
-    row-gap: 10px;
+    .thumbnails {
+        display: grid;
+        grid-template-columns: 1fr;
+        column-gap: 10px;
+        row-gap: 10px;
+    }
 
     .open {
         display: block;
@@ -95,7 +97,7 @@
         position: fixed;
         z-index: 9999;
         width: 100%;
-        height: 100%;
+        height: 100lvh;
         text-align: center;
         top: 0;
         left: 0;
@@ -177,7 +179,9 @@
 
 @media (min-width: 700px) {
     .gallery {
-        grid-template-columns: 1fr 1fr 1fr;
+        .thumbnails {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
         
         .viewer:target {
             flex-direction: row;

@@ -38,4 +38,4 @@ hide_reading_time = true
 
 ## Gallery
 
-{{ <gallery manifest="/refs/boeuf/gallery.toml" /> }}
+{{ <gallery manifest="/refs/boeuf/gallery.toml" lightbox_roll={true} /> }}
