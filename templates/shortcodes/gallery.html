@@ -46,7 +46,7 @@
       {%- else -%}
         {%- set next = null -%}
       {%- endif -%}
-      <div class="viewer" id="{{ frag }}" previous="{{ prev }}" next="{{ next }}">
+      <div class="viewer" id="{{ frag }}" {% if prev -%} previous="{{ prev }}" {%- endif %} {% if next -%} next="{{ next }}" {%- endif %}>
         {%- if prev -%}
           <a class="prev arrow" href="#{{ prev }}"></a>
         {%- else -%}
@@ -109,9 +109,14 @@
       }
       if (event.key == "ArrowRight") {
         let next = current_viewer.attributes.next;
-        window.location.assign("#" + current_viewer.attributes.next.value);
+        if (next !== undefined) {
+          window.location.assign("#" + next.value);
+        }
       } else if (event.key == "ArrowLeft") {
-        window.location.assign("#" + current_viewer.attributes.previous.value);
+        let prev = current_viewer.attributes.previous;
+        if (prev !== undefined) {
+          window.location.assign("#" + prev.value);
+        }
       } else if (event.key == "Escape") {
         window.location.assign("#_");
       }
