@@ -1,5 +1,5 @@
 .gallery {
-    --viewer-height: calc(100svh - var(--roll-height));
+    --viewer-height: calc(100lvh - var(--roll-height));
     --roll-height: 10svh;
     --roll-image-height-factor: 0.75;
     --roll-gap: 10px;
@@ -98,7 +98,7 @@
         position: fixed;
         z-index: 9999;
         width: 100%;
-        height: calc(var(--viewer-height));
+        height: var(--viewer-height);
         text-align: center;
         bottom: var(--roll-height);
         left: 0;
@@ -107,11 +107,11 @@
         /*
          * Make sure space at the top that mobile browser's address bar might take up is padded to keep the dark background present
          */
-        padding-top: calc(100lvh - var(--viewer-height) - var(--roll-height));
+        padding-top: calc(100lvh - 100svh);
 
         /* 
          * Set by generated css when the appropriate target is selected:
-         * display: flex; 
+         * display: flex;   
          */
         display: none;
         flex-direction: column;
