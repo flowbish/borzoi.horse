@@ -2,6 +2,27 @@
 {%- set manifest = load_data(path=manifest, format="toml") -%}
 
 <div class="gallery" >
+
+  <div class="roll-background" style="display: none">
+    <div class="roll">
+      {%- for i in range(end=manifest.images | length) -%}
+        {%- set image = manifest.images[i] -%}
+        {%- set url = image.url -%}
+        {%- set description = image.description -%}
+
+        {%- if image.fragment and image.fragment != "" -%}
+          {%- set frag = image.fragment -%}
+        {%- else -%}
+          {%- set frag = "image-" ~ loop.index -%}
+        {%- endif -%}
+
+        <a id="{{ frag }}" href="#{{ frag }}" nth="{{ i + 1 }}">
+          <img loading="lazy" src="{{ url }}-thumbnail" alt="{{ description | default(value="") }}" nth="{{ i + 1 }}"/>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+
   <div class="thumbnails">
     {%- for i in range(end=manifest.images | length) -%}
       {%- set image = manifest.images[i] -%}
@@ -46,7 +67,7 @@
       {%- else -%}
         {%- set next = null -%}
       {%- endif -%}
-      <div class="viewer" id="{{ frag }}" previous="{{ prev }}" next="{{ next }}">
+      <div class="viewer" previous="{{ prev }}" next="{{ next }}" nth="{{ i + 1 }}">
         {%- if prev -%}
           <a class="prev arrow" href="#{{ prev }}"></a>
         {%- else -%}
@@ -70,31 +91,14 @@
     {%- endfor -%}
   </div>
 
-  <div class="roll-background" style="display: none">
-    <div class="roll">
-      {%- for i in range(end=manifest.images | length) -%}
-        {%- set image = manifest.images[i] -%}
-        {%- set url = image.url -%}
-        {%- set description = image.description -%}
-
-        {%- if image.fragment and image.fragment != "" -%}
-          {%- set frag = image.fragment -%}
-        {%- else -%}
-          {%- set frag = "image-" ~ loop.index -%}
-        {%- endif -%}
-
-        <a href="#{{ frag }}">
-          <img loading="lazy" src="{{ url }}-thumbnail" alt="{{ description | default(value="") }}" nth="{{ i + 1 }}"/>
-        </a>
-      {%- endfor -%}
-    </div>
-  </div>
-
   <style> 
     @scope { 
       {%- for i in range(end=manifest.images | length) -%}
-        &:has(:nth-child({{ i + 1 }}).viewer:target) {
+        &:has(.roll :nth-child({{ i + 1 }}):target) {
           --nth: {{ i + 1 }};
+          .viewer:nth-child({{ i + 1 }}) {
+            display: flex;
+          }
         }
       {% endfor -%}
     }
