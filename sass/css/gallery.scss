@@ -270,12 +270,16 @@
     }
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 700px) {
     .gallery {
         .thumbnails {
             grid-template-columns: 1fr 1fr 1fr;
         }
-        
+    }
+}
+
+@media (min-width: 1000px) {
+    .gallery {
         .viewer:target {
             flex-direction: row;
             
