@@ -94,7 +94,11 @@
         }
     }
 
-    .viewer { 
+    .viewer:not(:target) {
+        display: none;
+    }
+
+    .viewer:target { 
         position: fixed;
         z-index: 9999;
         width: 100%;
@@ -109,11 +113,8 @@
          */
         padding-top: calc(100lvh - 100svh);
 
-        /* 
-         * Set by generated css when the appropriate target is selected:
-         * display: flex;   
-         */
-        display: none;
+
+        display: flex;
         flex-direction: column;
         align-items: center;
         overflow: hidden;
@@ -196,10 +197,10 @@
      * Center the nth image in the roll
      */
     .roll-background {
-        --first-image-offset: calc(50vw - calc(0.5 * var(--roll-height)) * var(--roll-image-height-factor));
+        --first-image-offset: calc(50vw + calc(0.5 * var(--roll-height)) * var(--roll-image-height-factor));
         .roll {
-            --offset: calc((-1 * var(--roll-height) * var(--roll-image-height-factor) - var(--roll-gap)) * (var(--nth) + 1));
-            /* transform: translateX(calc(var(--first-image-offset) + var(--offset))); */
+            --offset: calc((-1 * var(--roll-height) * var(--roll-image-height-factor) - var(--roll-gap)) * var(--nth));
+            transform: translateX(calc(var(--first-image-offset) + var(--offset)));
         }
     }
     
@@ -232,6 +233,7 @@
         left: 0;
 
         background: rgba(0,0,0,0.8);
+        overflow: hidden;
 
         .roll {
             display: flex;
@@ -241,23 +243,10 @@
             flex-direction: row;
             align-items: center;
             gap: var(--roll-gap);
-
-
-            overflow: scroll;
-            scroll-behavior: smooth;
-            scroll-snap-type: x mandatory;
-            scrollbar-width: none;
-            padding-right: var(--first-image-offset);
-            padding-left: var(--first-image-offset);
-
+            
             a {
                 height: calc(100% * var(--roll-image-height-factor));
                 aspect-ratio: 1/1;
-                scroll-snap-align: center;
-            }
-
-            a {
-                scroll-initial-target: #{'if(style(--nth: attr(nth number)): nearest;)'};
             }
 
             img {
@@ -266,7 +255,6 @@
                 width: 100%;
                 object-fit: cover;
             }
-
         }
     }
 }
@@ -274,7 +262,7 @@
 /*
  * Enable the roll display only when the viewer is open
  */
-.gallery:has(a:target) {
+.gallery:has(.viewer:target) {
     .roll-background {
         display: flex !important;
     }
@@ -286,7 +274,7 @@
             grid-template-columns: 1fr 1fr 1fr;
         }
         
-        .viewer {
+        .viewer:target {
             flex-direction: row;
             
             p {
