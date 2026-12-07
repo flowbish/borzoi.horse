@@ -47,12 +47,7 @@
         {%- set next = null -%}
       {%- endif -%}
       <div class="viewer" id="{{ frag }}" {% if prev -%} previous="{{ prev }}" {%- endif %} {% if next -%} next="{{ next }}" {%- endif %}>
-        {%- if prev -%}
-          <a class="prev arrow" href="#{{ prev }}"></a>
-        {%- else -%}
-          <a class="prev"></a>
-        {%- endif -%}
-
+        <a class="prev" {% if prev -%} href="#{{ prev }}" {%- endif %}></a>
         <a class="close" href="#_">
           <img class="full" loading="lazy" src="{{ url }}" alt="{{ description | default(value="") }}" />
         </a>
@@ -61,11 +56,7 @@
           <p class="description">{{description}}</p>
         {%- endif -%}
 
-        {%- if next -%}
-          <a class="next arrow" href="#{{ next }}"></a>
-        {%- else -%}
-          <a class="next"></a>
-        {%- endif -%}
+        <a class="next" {% if next %} href="#{{ next }}" {%- endif %}></a>
       </div>
     {%- endfor -%}
   </div>

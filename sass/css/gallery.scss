@@ -143,11 +143,11 @@
             color: white;
         }
 
-        .prev.arrow:before {
+        .prev[href]:before {
             content: "←";
         }
 
-        .next.arrow:before {
+        .next[href]:before {
             content: "→";
         }
         
