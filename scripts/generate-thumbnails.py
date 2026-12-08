@@ -7,9 +7,10 @@ import sys
 import tomllib
 import concurrent.futures
 
-from typing import List, Set
+from typing import List, Optional, Set, Tuple
 from io import BytesIO
 
+from dataclasses import dataclass
 from r2 import R2Client, HeadObject
 from PIL import Image, ImageOps
 
@@ -36,6 +37,8 @@ thumbnail_sizes = [
     1280,
 ]
 thumbnail_prefix = "thumbnail/"
+
+thumbnail_manifest = 'content/thumbnails.toml'
 
 
 def is_image(head_object: HeadObject) -> bool:
@@ -79,6 +82,22 @@ def put_thumbnail(client: R2Client, img: Image, image_key: str, size: int, all_o
     client.put_object(bucket, new_key, img_io.getvalue(), user_metadata=user_metadata)
 
 
+@dataclass
+class DownscaleResult:
+    key: str
+    # (size, key) pairs for each thumbnail
+    thumbnails: List[Tuple[int, str]]
+
+    # this will be used by the templating code to look up the proper srcset
+    def as_toml(self):
+        srcset_string = ', '.join(f'{url_prefix}{key} {size}w' for (size, key) in self.thumbnails)
+        return f'''\
+[images."{url_prefix}{self.key}"]
+srcset = "{srcset_string}"
+
+'''
+
+
 def maybe_downscale(key: str, all_objects: Set[str]):
     if key_is_thumbnail(key):
         return None
@@ -90,17 +109,29 @@ def maybe_downscale(key: str, all_objects: Set[str]):
         return None
 
     missing_sizes = discover_missing_sizes(key, all_objects);
-    if not missing_sizes:
-        return None
+    if missing_sizes:
+        contents = client.get_object(bucket, key)
+        io = BytesIO(contents)
+        img = Image.open(io)
 
-    contents = client.get_object(bucket, key)
-    io = BytesIO(contents)
-    img = Image.open(io)
+        for size in missing_sizes:
+            put_thumbnail(client, img, key, size, all_objects)
 
-    for size in missing_sizes:
-        put_thumbnail(client, img, key, size, all_objects)
+    thumbnails = [(size, thumbnail_key(key, size)) for size in thumbnail_sizes]
+    return DownscaleResult(key, thumbnails)
 
-    return (key, missing_sizes)
+
+def generate_thumbnails(all_objects_in_prefix: Optional[str], no_manifest_output: bool):
+    client = R2Client(access_key=access_key, secret_key=secret_key, endpoint=endpoint)
+    all_objects = list(client.list_all_objects(bucket, prefix=''))
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        results = executor.map(lambda key: maybe_downscale(key, set(all_objects)), all_objects_in_prefix)
+
+    with open(thumbnail_manifest, 'w') as manifest:
+        for result in results:
+            if result:
+                manifest.write(result.as_toml())
 
 
 def delete_thumbnail(key):
@@ -111,35 +142,34 @@ def delete_thumbnail(key):
     client.delete_object(bucket, key)
     return key
 
+
+def delete_thumbnails(all_objects_in_prefix: Optional[str]):
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        results = executor.map(delete_thumbnail, all_objects_in_prefix)
+
+    for key in results:
+        if key is not None:
+            print(f'deleted {key}')
+
+
 def main(args: List[str]) -> None:
 
     parser = argparse.ArgumentParser()
 
     parser.add_argument('action', choices=['generate', 'delete'])
     parser.add_argument('--prefix', required=False)
+    parser.add_argument('--no-manifest-output', type=bool, required=False, default=False)
 
     args = parser.parse_args(args)
 
 
     client = R2Client(access_key=access_key, secret_key=secret_key, endpoint=endpoint)
     all_objects_in_prefix = list(client.list_all_objects(bucket, prefix=args.prefix))
-    all_objects = list(client.list_all_objects(bucket, prefix=''))
 
     if args.action =='generate':
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-            results = executor.map(lambda key: maybe_downscale(key, set(all_objects)), all_objects_in_prefix)
-
-        for result in results:
-            if result is not None:
-                key, missing_sizes = result
-                print(f'downscaled {key} to sizes {missing_sizes}')
+        generate_thumbnails(all_objects_in_prefix, args.no_manifest_output)
     elif args.action == 'delete':
-        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-            results = executor.map(delete_thumbnail, all_objects_in_prefix)
-
-        for key in results:
-            if key is not None:
-                print(f'deleted {key}')
+        delete_thumbnails(all_objects_in_prefix)
     else:
         print(f'invalid action specified: {args.action}')
 
