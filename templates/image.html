@@ -1,0 +1,7 @@
+{% component image.srcset(src) %}
+{%- set manifest = load_data(path="thumbnails.toml", format="toml") -%}
+{%- if not manifest.images[src] -%}
+    {{ throw(message="Unknown image source " ~ src ~ ". Try running generate-thumbnails.py") }}
+{%- endif -%}
+{{ manifest.images[src].srcset }}
+{% endcomponent image.srcset %}
