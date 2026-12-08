@@ -13,7 +13,7 @@
       {%- else -%}
         {%- set frag = "image-" ~ loop.index -%}
       {%- endif -%}
-      <a class="open" href="#{{ frag }}">
+      <button class="open" commandfor="{{ frag }}" command="show-popover">
         <img 
           class="thumbnail" 
           style="display: none" 
@@ -27,7 +27,7 @@
         {%- if description -%}
           <p class="description">{{description}}</p>
         {%- endif -%}
-      </a>
+      </button>
     {%- endfor -%}
   </div>
   <div class="lightboxes">
@@ -53,22 +53,22 @@
       {%- else -%}
         {%- set next = null -%}
       {%- endif -%}
-      <div class="viewer" id="{{ frag }}" {% if prev -%} previous="{{ prev }}" {%- endif %} {% if next -%} next="{{ next }}" {%- endif %}>
-        <a class="prev" {% if prev -%} href="#{{ prev }}" {%- endif %}></a>
-        <a class="close" href="#_">
-          <img 
+      <div class="viewer">
+        <button class="prev" {% if prev -%} commandfor="{{ prev }}" command="show-popover" {%- endif %}></button>
+        <div class="close">
+          <img
             class="full" 
             loading="lazy" 
             src="{{ src }}" 
             {% if description -%} alt="{{ description }}"  {%- endif -%}
             />
-        </a>
-
+        </div>
+        <div popover id="{{ frag }}" class="gallery-popover-dummy"  {% if prev -%} previous="{{ prev }}" {%- endif %} {% if next -%} next="{{ next }}" {%- endif %}></div>
         {%- if description -%}
           <p class="description">{{description}}</p>
         {%- endif -%}
 
-        <a class="next" {% if next %} href="#{{ next }}" {%- endif %}></a>
+        <button class="next" {% if next -%} commandfor="{{ next }}" command="show-popover" {%- endif %}></button>
       </div>
     {%- endfor -%}
   </div>
@@ -86,7 +86,7 @@
           {%- set frag = "image-" ~ loop.index -%}
         {%- endif -%}
 
-        <a href="#{{ frag }}">
+        <button commandfor="{{ frag }}" command="show-popover">
           <img 
             loading="lazy" 
             src="{{ src }}" 
@@ -94,7 +94,7 @@
             srcset="{{ <image.srcset src /> }}" 
             nth="{{ i + 1 }}"
             />
-        </a>
+        </button>
       {%- endfor -%}
     </div>
   </div>
@@ -102,7 +102,7 @@
   <style> 
     @scope { 
       {%- for i in range(end=manifest.images | length) -%}
-        &:has(:nth-child({{ i + 1 }}).viewer:target) {
+        &:has(:nth-child({{ i + 1 }}).viewer :popover-open) {
           --nth: {{ i + 1 }};
         }
       {% endfor -%}
@@ -110,26 +110,35 @@
   </style>
 
   <script>
+    let active = null;
+    for (dummy of document.getElementsByClassName('gallery-popover-dummy')) {
+      dummy.addEventListener("toggle", (event) => {
+        if (event.newState == "open") {
+          active = event.target;
+        } else if (event.newState == "closed" && active) {
+          active = null;
+        }
+      });
+    }
+
     addEventListener("keydown", (event) => {
-      let fragment = window.location.hash.substring(1);
-      let current_viewer = document.getElementById(fragment);
-      if (current_viewer == null) {
+      if (active == null) {
         return;
       }
       if (event.key == "ArrowRight") {
-        let next = current_viewer.attributes.next;
-        if (next !== undefined) {
-          window.location.assign("#" + next.value);
+        let next = active.attributes.next;
+        if (next) {
+          let viewer = document.getElementById(next.value);
+          viewer.showPopover();
         }
       } else if (event.key == "ArrowLeft") {
-        let prev = current_viewer.attributes.previous;
-        if (prev !== undefined) {
-          window.location.assign("#" + prev.value);
+        let prev = active.attributes.previous;
+        if (prev) {
+          let viewer = document.getElementById(prev.value);
+          viewer.showPopover();
         }
-      } else if (event.key == "Escape") {
-        window.location.assign("#_");
       }
-    })
+    });
   </script>
 </div>
 {%- endcomponent gallery -%}

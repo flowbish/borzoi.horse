@@ -4,6 +4,20 @@
     --roll-image-height-factor: 0.75;
     --roll-gap: 10px;
 
+    // Buttons are used to wrap images for popover control, so render them invisibly.
+    button {
+        border: none;
+        padding: 0;
+        background-color: transparent;
+    }
+
+    // The popovers are used for navigation state, not really for display. This makes sure they don't render
+    // a small weird box in the middle of the screen.
+    [popover] {
+        border: none;
+        padding: 0;
+    }
+
     .thumbnails {
         display: grid;
         grid-template-columns: 1fr;
@@ -94,11 +108,11 @@
         }
     }
 
-    .viewer:not(:target) {
+    .viewer:not(:has(:popover-open)) {
         display: none;
     }
 
-    .viewer:target { 
+    .viewer:has(:popover-open) { 
         position: fixed;
         z-index: 9999;
         width: 100%;
@@ -119,14 +133,8 @@
         align-items: center;
         overflow: hidden;
 
-        .open img {
-            display: none;
-        }
-
-        .close img {
+        img {
             margin: 0;
-            height: 100%;
-            width: 100%;
             object-fit: scale-down;
         }
 
@@ -143,11 +151,11 @@
             color: white;
         }
 
-        .prev[href]:before {
+        .prev[command]:before {
             content: "←";
         }
 
-        .next[href]:before {
+        .next[command]:before {
             content: "→";
         }
         
@@ -185,13 +193,6 @@
 
             height: 100%;
             align-content: center;
-        }
-
-        .close::after {
-            position: fixed;
-            z-index: 9999;
-            width: 100%;
-            height: 100%;
         }
     }
 
@@ -246,7 +247,7 @@
             align-items: center;
             gap: var(--roll-gap);
             
-            a {
+            button {
                 height: calc(100% * var(--roll-image-height-factor));
                 aspect-ratio: 1/1;
             }
@@ -264,7 +265,7 @@
 /*
  * Enable the roll display only when the viewer is open
  */
-.gallery:has(.viewer:target) {
+.gallery:has(.viewer :popover-open) {
     .roll-background {
         display: flex !important;
     }
@@ -280,7 +281,7 @@
 
 @media (min-width: 1000px) {
     .gallery {
-        .viewer:target {
+        .viewer:has(:popover-open) {
             flex-direction: row;
             
             p {
