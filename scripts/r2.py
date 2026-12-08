@@ -1,3 +1,5 @@
+from typing import Generator, List, Optional
+
 import requests
 import hmac
 import hashlib
@@ -16,6 +18,12 @@ class HeadObject:
 
     def content_type(self) -> str:
         return self.headers.get('Content-Type')
+
+@dataclass
+class ListResult:
+    keys: List[str]
+    continuation_token: Optional[str]
+
 
 class R2Error(Exception):
     pass
@@ -254,7 +262,7 @@ class R2Client:
         
         return response.content
 
-    def list_objects(self, bucket_name, prefix=None):
+    def list_objects(self, bucket_name, prefix=None, continuation_token=None) -> ListResult:
         """
         List all files in the specified bucket.
 
@@ -262,12 +270,15 @@ class R2Client:
         :return: A dictionary containing folder names as keys and lists of file names as values.
         """
 
-        query_string = None
-        quoted_query_string = None
+        query_string = f"list-type=2"
+        quoted_query_string = f"list-type=2"
         if prefix is not None:
-            query_string = f"list-type=2&prefix={prefix}"
-            quoted_prefix = urllib.parse.quote(prefix, safe='~')
-            quoted_query_string = f"list-type=2&prefix={quoted_prefix}"
+            query_string += f"&prefix={prefix}"
+            quoted_query_string += f"&prefix={urllib.parse.quote(prefix, safe='~')}"
+        if continuation_token is not None:
+            query_string = f'continuation-token={urllib.parse.quote(continuation_token, safe='')}&' + query_string
+            quoted_query_string = f'continuation-token={urllib.parse.quote(continuation_token, safe='')}&' + quoted_query_string
+            
 
         headers = self.create_request_headers('GET', bucket_name, query_string=quoted_query_string)
 
@@ -279,11 +290,31 @@ class R2Client:
 
         if response.status_code == 200:
             root = ET.fromstring(response.content)
+
+            truncated = root.find('{http://s3.amazonaws.com/doc/2006-03-01/}IsTruncated').text
+            if truncated == 'true':
+                continuation_token = root.find('{http://s3.amazonaws.com/doc/2006-03-01/}NextContinuationToken').text
+            else:
+                continuation_token = None
+
             objects = []
             for content in root.findall('{http://s3.amazonaws.com/doc/2006-03-01/}Contents'):
                 key = content.find('{http://s3.amazonaws.com/doc/2006-03-01/}Key').text
                 objects.append(key)
 
-            return objects
+            return ListResult(objects, continuation_token)
         else:
+            print(response.text)
             raise R2Error(f"Failed to retrieve file list. Status code: {response.status_code}")
+
+    def list_all_objects(self, bucket_name: str, prefix: str='') -> Generator[List[str]]:
+        continuation_token = None
+        while True:
+            result = self.list_objects(bucket_name, prefix=prefix, continuation_token=continuation_token)
+
+            for key in result.keys:
+                yield key
+
+            if result.continuation_token is None:
+                break
+            continuation_token = result.continuation_token

@@ -29,24 +29,55 @@ endpoint = credentials['R2_ENDPOINT']
 url_prefix = 'https://assets.borzoi.horse/'
 bucket = 'assets-borzoi-horse'
 
-small_suffix = '-thumbnail'
-small_size = (500, 500)
+thumbnail_sizes = [
+    320,
+    640,
+    1080,
+    1280,
+]
+thumbnail_prefix = "thumbnail/"
+
 
 def is_image(head_object: HeadObject) -> bool:
     content_type = head_object.content_type()
     return content_type.startswith('image/')
 
+
 def key_is_thumbnail(key: str) -> bool:
-    return key.endswith(small_suffix)
+    return key.startswith(thumbnail_prefix)
 
 
-def has_already_been_processed(head_object: HeadObject, all_objects: Set[str]) -> bool:
-    # a small version of this object already exists
-    small_key = f'{head_object.key}{small_suffix}'
-    if small_key in all_objects:
-        return True
+def insert_size_into_key(key: str, size: int) -> str:
+    components = key.split('/')
+    file_name = components[-1].rsplit('.', maxsplit=1)
+    file_name.insert(len(file_name) - 1, f'{size}w')
+    file_name[-1] = 'webp'
+    components[-1] = '.'.join(file_name)
+    return '/'.join(components)
 
-    return False
+
+def thumbnail_key(key: str, size: int) -> List[str]:
+    return f'{thumbnail_prefix}{size}w/{insert_size_into_key(key, size)}' 
+
+
+def discover_missing_sizes(key: str, all_objects: Set[str]) -> List[int]:
+    return [size for size in thumbnail_sizes if thumbnail_key(key, size) not in all_objects]
+
+
+def put_thumbnail(client: R2Client, img: Image, image_key: str, size: int, all_objects):
+    img = ImageOps.exif_transpose(img)
+
+    img = ImageOps.contain(img, (size, size), method=Image.Resampling.BICUBIC)
+    img = img.convert("RGB")
+
+    img_io = BytesIO()
+    img.save(img_io, 'webp')
+
+    new_key = thumbnail_key(image_key, size)
+
+    user_metadata = {'exclude-from-gallery': 'true'}
+    client.put_object(bucket, new_key, img_io.getvalue(), user_metadata=user_metadata)
+
 
 def maybe_downscale(key: str, all_objects: Set[str]):
     if key_is_thumbnail(key):
@@ -55,25 +86,21 @@ def maybe_downscale(key: str, all_objects: Set[str]):
     client = R2Client(access_key=access_key, secret_key=secret_key, endpoint=endpoint)
 
     head_object = client.head_object(bucket, key)
-    if is_image(head_object) and not has_already_been_processed(head_object, all_objects):
-        contents = client.get_object(bucket, key)
-        io = BytesIO(contents)
-        img = Image.open(io)
+    if not is_image(head_object):
+        return None
 
-        img = ImageOps.exif_transpose(img)
+    missing_sizes = discover_missing_sizes(key, all_objects);
+    if not missing_sizes:
+        return None
 
-        img = ImageOps.contain(img, small_size, method=Image.Resampling.BICUBIC)
-        img = img.convert("RGB")
+    contents = client.get_object(bucket, key)
+    io = BytesIO(contents)
+    img = Image.open(io)
 
-        img_io = BytesIO()
-        img.save(img_io, 'jpeg')
+    for size in missing_sizes:
+        put_thumbnail(client, img, key, size, all_objects)
 
-        small_key = f'{head_object.key}{small_suffix}'
-
-        user_metadata = {'exclude-from-gallery': 'true'}
-        client.put_object(bucket, small_key, img_io.getvalue(), user_metadata=user_metadata)
-
-        return key
+    return (key, missing_sizes)
 
 
 def delete_thumbnail(key):
@@ -95,19 +122,20 @@ def main(args: List[str]) -> None:
 
 
     client = R2Client(access_key=access_key, secret_key=secret_key, endpoint=endpoint)
-    all_objects = client.list_objects(bucket, prefix=args.prefix)
-
+    all_objects_in_prefix = list(client.list_all_objects(bucket, prefix=args.prefix))
+    all_objects = list(client.list_all_objects(bucket, prefix=''))
 
     if args.action =='generate':
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-            results = executor.map(lambda key: maybe_downscale(key, set(all_objects)), all_objects)
+            results = executor.map(lambda key: maybe_downscale(key, set(all_objects)), all_objects_in_prefix)
 
-        for key in results:
-            if key is not None:
-                print(f'downscaled {key}')
+        for result in results:
+            if result is not None:
+                key, missing_sizes = result
+                print(f'downscaled {key} to sizes {missing_sizes}')
     elif args.action == 'delete':
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
-            results = executor.map(delete_thumbnail, all_objects)
+            results = executor.map(delete_thumbnail, all_objects_in_prefix)
 
         for key in results:
             if key is not None:
