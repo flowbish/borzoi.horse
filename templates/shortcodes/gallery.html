@@ -55,7 +55,7 @@
       {%- endif -%}
       <div class="viewer">
         <button class="prev" {% if prev -%} commandfor="{{ prev }}" command="show-popover" {%- endif %}></button>
-        <div class="close">
+        <div class="full-wrapper">
           <img
             class="full" 
             loading="lazy" 
@@ -63,6 +63,8 @@
             {% if description -%} alt="{{ description }}"  {%- endif -%}
             />
         </div>
+        <button class="close material-symbols-outlined" commandfor="{{ frag }}" command="hide-popover">close</button>
+
         <div popover id="{{ frag }}" class="gallery-popover-dummy"  {% if prev -%} previous="{{ prev }}" {%- endif %} {% if next -%} next="{{ next }}" {%- endif %}></div>
         {%- if description -%}
           <p class="description">{{description}}</p>
