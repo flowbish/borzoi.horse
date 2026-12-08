@@ -306,15 +306,27 @@
     border-radius: 10px;
     overflow: clip;
 
-    img {
+    button {
+        border: none;
+        padding: 0;
+        background-color: transparent;
+
         display: block;
 
-        max-height: 40vh;
+        width: 100%;
+    }
+
+    img {
+        display: block;
         margin: 0;
+
+        max-height: 40vh;
 
         position: relative;
         left: 50%;
         transform: translateX(-50%);
+
+        object-fit: contain;
     }
 
      p {

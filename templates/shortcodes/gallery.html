@@ -159,9 +159,9 @@
 {%- endif -%}
 
 <div class="gallery-embed">
-  <a href="#{{ fragment }}">
+  <button commandfor="{{ fragment }}" command="show-popover">
       <img src="{{ asset }}" alt="{{ description }}" />
-  </a>
+  </button>
   <p>{{ description | safe }}</p>
 </div>
 {%- endcomponent gallery.embed -%}
