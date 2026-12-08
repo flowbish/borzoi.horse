@@ -21,7 +21,8 @@
           src="{{ src }}" 
           sizes="auto"
           srcset="{{ <image.srcset src /> }}"
-          alt="{{ description | default(value="") }}" />
+          {% if description -%} alt="{{ description }}"  {%- endif -%}
+          />
         <span class="zoom material-symbols-outlined"></span>
         {%- if description -%}
           <p class="description">{{description}}</p>
@@ -55,7 +56,12 @@
       <div class="viewer" id="{{ frag }}" {% if prev -%} previous="{{ prev }}" {%- endif %} {% if next -%} next="{{ next }}" {%- endif %}>
         <a class="prev" {% if prev -%} href="#{{ prev }}" {%- endif %}></a>
         <a class="close" href="#_">
-          <img class="full" loading="lazy" src="{{ src }}" alt="{{ description | default(value="") }}" />
+          <img 
+            class="full" 
+            loading="lazy" 
+            src="{{ src }}" 
+            {% if description -%} alt="{{ description }}"  {%- endif -%}
+            />
         </a>
 
         {%- if description -%}
@@ -86,8 +92,8 @@
             src="{{ src }}" 
             sizes="auto"
             srcset="{{ <image.srcset src /> }}" 
-            alt="{{ description | default(value="") }}" 
-            nth="{{ i + 1 }}"/>
+            nth="{{ i + 1 }}"
+            />
         </a>
       {%- endfor -%}
     </div>
