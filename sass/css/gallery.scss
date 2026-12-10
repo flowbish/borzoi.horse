@@ -132,37 +132,6 @@
         flex-direction: column;
         align-items: center;
         overflow: hidden;
-
-        p {
-            width: 100%;
-            text-align: center;
-            margin: 0;
-
-            padding: 10px;
-
-            background: rgba(0,0,0,0.8);
-
-            font-palette: --dark-mode;
-            color: white;
-        }
-
-        .prev[command]:before {
-            content: "←";
-        }
-
-        .next[command]:before {
-            content: "→";
-        }
-        
-        .prev:before, .next:before {
-            display: block;
-
-            color: var(--accent-color);
-            line-height: 0;
-            font-size: calc(var(--font-size) * 12);
-            font-weight: bold;
-            text-align: center;
-        }
         
         .next, .prev {
             flex-basis: 75px;
@@ -170,17 +139,27 @@
             height: 75px;
             width: 100vh;
 
-            height: 100%;
-            text-decoration: none;
             flex-grow: 0;
             flex-shrink: 0;
 
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            text-decoration: none;
+            color: var(--accent-color);
+            line-height: 0;
+            font-size: 6em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .prev {
+            order: 1;
+        }
+
+        .next {
+            order: 4;
         }
 
         .full-wrapper {
+            order: 2;
             flex-grow: 1;
             flex-shrink: 1;
 
@@ -220,6 +199,22 @@
                 transition:
                     font-size 0.1s ease-in-out;
             }
+        }
+
+        p {
+            order: 3;
+
+            width: 100%;
+            text-align: center;
+            margin: 0;
+            z-index: 3;
+
+            padding: 10px;
+
+            background: rgba(0,0,0,0.8);
+
+            font-palette: --dark-mode;
+            color: white;
         }
     }
 
@@ -309,6 +304,7 @@
 @media (min-aspect-ratio: 3/2) {
     .gallery {
         .viewer:has(:popover-open) {
+            display: flex;
             flex-direction: row;
             
             p {
@@ -319,8 +315,8 @@
 
             .next, .prev {
                 flex-direction: row;
-                width: 200px;
-                flex-basis: 200px;
+                width: 150px;
+                flex-basis: 150px;
             }
         }
     }
