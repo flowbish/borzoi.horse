@@ -163,8 +163,9 @@
             flex-grow: 1;
             flex-shrink: 1;
 
+            // height: 100% is important here, for some reason I cannot understand.
             min-height: 10%;
-            max-height: 100%;
+            height: 100%;
 
             align-content: center;
             position: relative;
