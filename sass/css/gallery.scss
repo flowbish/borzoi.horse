@@ -128,8 +128,11 @@
         padding-top: calc(100lvh - 100svh);
 
 
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template:
+            "a a" minmax(50%, 90%)
+            "b b" auto
+            "c d" 10% / 50% 50%;
         align-items: center;
         overflow: hidden;
         
@@ -137,7 +140,7 @@
             flex-basis: 75px;
 
             height: 75px;
-            width: 100vh;
+            width: 100%;
 
             flex-grow: 0;
             flex-shrink: 0;
@@ -152,16 +155,20 @@
 
         .prev {
             order: 1;
+            grid-area: c;
         }
 
         .next {
             order: 4;
+            grid-area: d;
         }
 
         .full-wrapper {
             order: 2;
             flex-grow: 1;
             flex-shrink: 1;
+
+            grid-area: a;
 
             // height: 100% is important here, for some reason I cannot understand.
             min-height: 10%;
@@ -204,6 +211,8 @@
 
         p {
             order: 3;
+
+            grid-area: b;
 
             width: 100%;
             text-align: center;
