@@ -7,4 +7,8 @@ command = "bash ./build.sh"
 [assets]
 directory = "./public"
 
-[previews]
+[vars]
+ENVIRONMENT = "production"
+
+[previews.vars]
+ENVIRONMENT = "preview"
