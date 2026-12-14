@@ -110,6 +110,13 @@
 
     .viewer:not(:has(:popover-open)) {
         display: none;
+        
+        /*
+         * Attempt to work around a mobile safari issue where the popover is dismissed before the touch event target is checked.
+         * Apparently setting an animation here keeps the button around long enough for the browser to recognize it.
+         */
+        opacity: 0;
+        transition: display 0s 300ms allow-discrete;
     }
 
     .viewer { 
@@ -291,6 +298,19 @@
                 object-fit: cover;
             }
         }
+    }
+}
+
+.gallery:not(:has(.viewer :popover-open)) {
+    .roll-background {
+        display: none;
+
+        /*
+         * Attempt to work around a mobile safari issue where the popover is dismissed before the touch event target is checked.
+         * Apparently setting an animation here keeps the button around long enough for the browser to recognize it.
+         */
+        opacity: 0;
+        transition: display 0s 300ms allow-discrete;
     }
 }
 
